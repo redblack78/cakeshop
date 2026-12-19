@@ -10,8 +10,10 @@ import MyDesigns from './pages/MyDesigns';
 import { OrderDetail, Orders } from './pages/Orders';
 import ProductDetail from './pages/ProductDetail';
 import Shop from './pages/Shop';
+import { useI18n } from './i18n/I18nContext';
 
 export default function App() {
+  const { t } = useI18n();
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -26,7 +28,7 @@ export default function App() {
         <Route path="designs" element={<ProtectedRoute><MyDesigns /></ProtectedRoute>} />
         <Route path="orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
         <Route path="orders/:id" element={<ProtectedRoute><OrderDetail /></ProtectedRoute>} />
-        <Route path="*" element={<main className="page"><h1>Page not found</h1><p>Try the <a href="/shop">shop</a> instead.</p></main>} />
+        <Route path="*" element={<main className="page"><h1>{t('Page not found')}</h1><p>{t('Try the shop instead.')} <a href="/shop">{t('Shop')}</a>.</p></main>} />
       </Route>
     </Routes>
   );

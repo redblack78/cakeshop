@@ -36,6 +36,10 @@ class CakeDesign(models.Model):
     size = models.CharField(max_length=10, choices=SIZES, default='medium')
     flavor = models.CharField(max_length=20, choices=FLAVORS, default='vanilla')
     frosting_color = models.CharField(max_length=7, default='#FFC8DD')
+    special_instructions = models.CharField(
+        max_length=500, blank=True, default='',
+        help_text='Private instructions for the bakery; never rendered on the cake.',
+    )
     drawing_data = models.TextField(blank=True, help_text='Freehand drawing as a PNG data URL')
     preview_image = models.TextField(blank=True, help_text='Rendered cake preview as an image data URL')
     created_at = models.DateTimeField(auto_now_add=True)

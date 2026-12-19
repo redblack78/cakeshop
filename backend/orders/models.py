@@ -67,6 +67,7 @@ class OrderItem(models.Model):
     unit_price = models.DecimalField(max_digits=8, decimal_places=2)
     quantity = models.PositiveIntegerField()
     preview_image = models.TextField(blank=True)      # snapshot of a custom design's preview
+    special_instructions = models.CharField(max_length=500, blank=True, default='')
 
     @property
     def line_total(self):

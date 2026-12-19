@@ -82,7 +82,8 @@ class CheckoutView(APIView):
             OrderItem.objects.create(
                 order=order, product=i.product, design=i.design, name=i.name,
                 unit_price=i.unit_price, quantity=i.quantity,
-                preview_image=i.design.preview_image if i.design else '')
+                preview_image=i.design.preview_image if i.design else '',
+                special_instructions=i.design.special_instructions if i.design else '')
             total += i.line_total
         order.total = total
         order.save(update_fields=['total'])

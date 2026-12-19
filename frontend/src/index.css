@@ -155,6 +155,10 @@ input[type='range'] { accent-color: var(--berry); width: 100%; }
 /* ---- cake designer ---- */
 .designer { padding-bottom: 7rem; }
 .designer-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.special-instructions { margin-top: 1.25rem; max-width: 760px; padding: 1rem 1.2rem; border: 2px solid var(--line); border-radius: 20px; background: var(--surface); }
+.special-instructions h2 { margin: 0 0 .25rem; font-size: 1.15rem; }
+.special-instructions p { margin: 0 0 .65rem; }
+.special-instructions textarea { resize: vertical; }
 .stage-col { position: sticky; top: 5rem; }
 .stage { position: relative; width: 100%; max-width: 620px; aspect-ratio: 1; container-type: inline-size; margin: 0 auto; }
 .cake-base { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -241,4 +245,65 @@ legend { font-weight: 700; font-size: .93rem; padding: 0; margin-bottom: .45rem;
 @media (max-width: 760px) {
   .detail { grid-template-columns: 1fr; }
   .section-head { align-items: flex-start; gap: .75rem; }
+}
+
+/* ---- bilingual UI ---- */
+.language-switch {
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--berry-dark);
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 800;
+  padding: .3rem .8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.language-switch:hover { border-color: var(--berry); background: var(--blush); }
+
+html[lang='fa'] body {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  line-height: 1.8;
+}
+html[lang='fa'] h1,
+html[lang='fa'] h2,
+html[lang='fa'] h3,
+html[lang='fa'] .brand,
+html[lang='fa'] .sum-row.total,
+html[lang='fa'] .tabs button {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  letter-spacing: 0;
+}
+html[lang='fa'] .btn,
+html[lang='fa'] input,
+html[lang='fa'] textarea,
+html[lang='fa'] select,
+html[lang='fa'] .chips button,
+html[lang='fa'] .chips a {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
+html[lang='fa'] .hero h1 { max-width: 18ch; }
+html[lang='fa'] .how > div { border-left: 0; border-right: 4px solid var(--mint); padding-left: 0; padding-right: 1rem; }
+html[lang='fa'] .how > div:nth-child(2) { border-right-color: var(--butter); }
+html[lang='fa'] .how > div:nth-child(3) { border-right-color: var(--sky); }
+html[lang='fa'] .dot { margin-right: 0; margin-left: .35rem; }
+html[lang='fa'] .line-end { text-align: left; }
+html[lang='fa'] .designer-bar .btn-row { margin-left: 0; margin-right: auto; }
+html[lang='fa'] .selected-title span { margin-right: 0; margin-left: .3rem; }
+html[lang='fa'] .rating-summary h3 { margin-right: 0; margin-left: auto; }
+html[lang='fa'] .rating-summary { direction: rtl; }
+html[lang='fa'] .search { direction: rtl; }
+html[lang='fa'] .form input,
+html[lang='fa'] .form textarea { text-align: right; }
+html[lang='fa'] .stepper,
+html[lang='fa'] .rating-stars,
+html[lang='fa'] .swatches,
+html[lang='fa'] .palette { direction: ltr; }
+html[lang='fa'] .order-list a { direction: rtl; }
+html[lang='fa'] .line-end { justify-items: start; }
+html[lang='fa'] .name-field { direction: rtl; }
+html[lang='fa'] .bar-price { text-align: start; }
+@media (max-width: 560px) {
+  html[lang='fa'] .line-end { text-align: right; justify-items: start; }
 }

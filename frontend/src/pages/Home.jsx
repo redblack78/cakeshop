@@ -4,6 +4,7 @@ import { api } from '../api';
 import ProductCard from '../components/ProductCard';
 import CakeBase from '../cake/CakeBase';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../i18n/I18nContext';
 
 const SAMPLE = [
   { e: '🕯️', x: 0.5, y: 0.3, s: 1.4, r: 0 },
@@ -36,6 +37,7 @@ export default function Home() {
   const [recommendations, setRecommendations] = useState([]);
   const [recommendationStrategy, setRecommendationStrategy] = useState('popular');
   const { user } = useAuth();
+  const { t, tx } = useI18n();
 
   useEffect(() => {
     let active = true;
@@ -57,11 +59,11 @@ export default function Home() {
     <main>
       <section className="hero">
         <div className="hero-copy">
-          <h1>Draw it. Decorate it. We will bake it.</h1>
-          <p>Design a cake in your browser: sketch on the frosting, place strawberries, candles and flowers, then order exactly what you see.</p>
+          <h1>{t('Draw it. Decorate it. We will bake it.')}</h1>
+          <p>{t('Design a cake in your browser: sketch on the frosting, place strawberries, candles and flowers, then order exactly what you see.')}</p>
           <div className="btn-row">
-            <Link to="/designer" className="btn btn-primary btn-lg">Design your cake</Link>
-            <Link to="/shop" className="btn btn-ghost btn-lg">Browse ready-made cakes</Link>
+            <Link to="/designer" className="btn btn-primary btn-lg">{t('Design your cake')}</Link>
+            <Link to="/shop" className="btn btn-ghost btn-lg">{t('Browse ready-made cakes')}</Link>
           </div>
         </div>
         <HeroCake />
@@ -69,18 +71,18 @@ export default function Home() {
 
       <section className="page tight">
         <div className="how">
-          <div><h3>Draw</h3><p>Pick a brush colour and size, and write or doodle straight onto the cake.</p></div>
-          <div><h3>Decorate</h3><p>Drag fruit, candles, flowers and sprinkles into place, then resize and rotate them.</p></div>
-          <div><h3>Order</h3><p>Save the design, add it to your cart and place your order.</p></div>
+          <div><h3>{t('Draw')}</h3><p>{t('Pick a brush colour and size, and write or doodle straight onto the cake.')}</p></div>
+          <div><h3>{t('Decorate')}</h3><p>{t('Drag fruit, candles, flowers and sprinkles into place, then resize and rotate them.')}</p></div>
+          <div><h3>{t('Order')}</h3><p>{t('Save the design, add it to your cart and place your order.')}</p></div>
         </div>
       </section>
 
       <section className="page">
         <div className="section-head">
-          <h2>Popular cakes</h2>
-          <Link to="/shop">See all cakes</Link>
+          <h2>{t('Popular cakes')}</h2>
+          <Link to="/shop">{t('See all cakes')}</Link>
         </div>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error">{t(error)}</p>}
         <div className="grid">{featured.map((p) => <ProductCard key={p.id} product={p} />)}</div>
       </section>
 
@@ -88,16 +90,16 @@ export default function Home() {
         <section className="page">
           <div className="section-head">
             <div>
-              <h2>{user ? 'Picked for you' : 'Popular cakes to discover'}</h2>
+              <h2>{t(user ? 'Picked for you' : 'Popular cakes to discover')}</h2>
               <p className="muted recommendation-subtitle">
-                {user
+                {t(user
                   ? (recommendationStrategy === 'popular'
                     ? 'Start exploring and rating cakes; your recommendations will become more personal as you shop.'
                     : 'Suggestions based on your interests, similar customers, and shop activity.')
-                  : 'Sign in and explore cakes to unlock personalised recommendations.'}
+                  : 'Sign in and explore cakes to unlock personalised recommendations.')}
               </p>
             </div>
-            <span className="recommendation-method">{recommendationStrategy.replace('_', ' ')}</span>
+            <span className="recommendation-method">{t(recommendationStrategy.replace('_', ' '))}</span>
           </div>
           <div className="grid">
             {recommendations.map((item) => (
@@ -109,9 +111,9 @@ export default function Home() {
 
       {categories.length > 0 && (
         <section className="page tight">
-          <h2>Shop by category</h2>
+          <h2>{t('Shop by category')}</h2>
           <div className="chips big">
-            {categories.map((c) => <Link key={c.id} to={`/shop?category=${c.slug}`}>{c.name}</Link>)}
+            {categories.map((c) => <Link key={c.id} to={`/shop?category=${c.slug}`}>{tx(c.name)}</Link>)}
           </div>
         </section>
       )}

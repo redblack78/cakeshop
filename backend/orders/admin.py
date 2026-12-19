@@ -6,7 +6,7 @@ from .models import Cart, CartItem, Order, OrderItem
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    readonly_fields = ['product', 'design', 'name', 'unit_price', 'quantity']
+    readonly_fields = ['product', 'design', 'name', 'unit_price', 'quantity', 'special_instructions']
     exclude = ['preview_image']
     can_delete = False
 

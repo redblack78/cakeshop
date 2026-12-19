@@ -8,14 +8,16 @@ import { BRUSH_COLORS, FROSTINGS } from '../cake/geometry';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { useI18n } from '../i18n/I18nContext';
 
 const DRAFT_KEY = 'cake_draft';
-const DEFAULTS = { name: 'My custom cake', shape: 'round', size: 'medium', flavor: 'vanilla', frosting: FROSTINGS[0].value };
+const DEFAULTS = { name: 'My custom cake', shape: 'round', size: 'medium', flavor: 'vanilla', frosting: FROSTINGS[0].value, special_instructions: '' };
 
 export default function Designer() {
   const { user, loading } = useAuth();
   const { addDesign } = useCart();
   const toast = useToast();
+  const { t, tx } = useI18n();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
 
@@ -37,8 +39,8 @@ export default function Designer() {
 
   // Load options + decorations, then either an existing design (?design=ID) or a saved draft.
   useEffect(() => {
-    api('/design-options/').then(setOptions).catch((e) => toast(e.message, 'error'));
-    api('/design-elements/').then(setCatalog).catch((e) => toast(e.message, 'error'));
+    api('/design-options/').then(setOptions).catch((e) => toast(t(e.message), 'error'));
+    api('/design-elements/').then(setCatalog).catch((e) => toast(t(e.message), 'error'));
   }, [toast]);
 
   useEffect(() => {
@@ -48,11 +50,14 @@ export default function Designer() {
       if (!user) { navigate('/login', { state: { from: `/designer?design=${designId}` } }); return; }
       api(`/designs/${designId}/`)
         .then((d) => {
-          setDesign({ name: d.name, shape: d.shape, size: d.size, flavor: d.flavor, frosting: d.frosting_color });
+          setDesign({
+            name: d.name, shape: d.shape, size: d.size, flavor: d.flavor,
+            frosting: d.frosting_color, special_instructions: d.special_instructions || '',
+          });
           setPlaced(withUids(d.placements));
           canvasRef.current.load(d.drawing_data);
         })
-        .catch((e) => { toast(e.message, 'error'); setDesignId(null); });
+        .catch((e) => { toast(t(e.message), 'error'); setDesignId(null); });
       return;
     }
     const draft = sessionStorage.getItem(DRAFT_KEY);
@@ -62,7 +67,7 @@ export default function Designer() {
       setDesign(d.design);
       setPlaced(withUids(d.placed));
       canvasRef.current.load(d.drawing);
-      toast('Your unsaved design is back.');
+      toast(t('Your unsaved design is back.'));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading]);
@@ -113,7 +118,7 @@ export default function Designer() {
   }, [options, design.size, design.flavor, placed, byId]);
 
   const reset = () => {
-    if (!window.confirm('Start over? Your drawing and decorations will be removed.')) return;
+    if (!window.confirm(t('Start over? Your drawing and decorations will be removed.'))) return;
     setDesign(DEFAULTS);
     setPlaced([]);
     setSelected(null);
@@ -122,13 +127,13 @@ export default function Designer() {
     setParams({}, { replace: true });
   };
   const clearDrawing = () => {
-    if (canvasRef.current.isBlank() || window.confirm('Clear the whole drawing?')) canvasRef.current.clear();
+    if (canvasRef.current.isBlank() || window.confirm(t('Clear the whole drawing?'))) canvasRef.current.clear();
   };
 
   async function save() {
     if (!user) {
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ design, placed, drawing: canvasRef.current.toDataURL() }));
-      toast('Log in to save your cake. Your design will be waiting.', 'error');
+      toast(t('Log in to save your cake. Your design will be waiting.'), 'error');
       navigate('/login', { state: { from: '/designer' } });
       return null;
     }
@@ -141,6 +146,7 @@ export default function Designer() {
         size: design.size,
         flavor: design.flavor,
         frosting_color: design.frosting,
+        special_instructions: (design.special_instructions || '').trim(),
         drawing_data: canvas.isBlank() ? '' : canvas.toDataURL(),
         preview_image: composePreview({ ...design, placed, drawing: canvas.element() }),
         placements: placed.map(({ element, x, y, scale, rotation }) => ({
@@ -154,35 +160,35 @@ export default function Designer() {
       setParams({ design: saved.id }, { replace: true });
       return saved;
     } catch (e) {
-      toast(e.message, 'error');
+      toast(t(e.message), 'error');
       return null;
     } finally {
       setBusy(false);
     }
   }
 
-  const onSave = async () => { if (await save()) toast('Design saved. Find it under My designs.'); };
+  const onSave = async () => { if (await save()) toast(t('Design saved. Find it under My designs.')); };
   const onAddToCart = async () => {
     const saved = await save();
     if (!saved) return;
     try {
       await addDesign(saved.id);
-      toast('Added to your cart.');
+      toast(t('Added to your cart.'));
       navigate('/cart');
     } catch (e) {
-      toast(e.message, 'error');
+      toast(t(e.message), 'error');
     }
   };
 
   return (
     <main className="page designer">
       <header className="page-head">
-        <h1>Cake designer</h1>
-        <p>Draw on the frosting, add decorations, and we will bake it just like your preview.</p>
+        <h1>{t('Cake designer')}</h1>
+        <p>{t('Draw on the frosting, add decorations, and we will bake it just like your preview.')}</p>
       </header>
 
       <div className="designer-grid">
-        <section aria-label="Cake preview" className="stage-col">
+        <section aria-label={t('Cake preview')} className="stage-col">
           <CakeStage
             shape={design.shape} flavor={design.flavor} frosting={design.frosting}
             placed={placed} selected={selected} onSelect={setSelected}
@@ -192,12 +198,12 @@ export default function Designer() {
           />
         </section>
 
-        <section aria-label="Design tools" className="tool-col">
+        <section aria-label={t('Design tools')} className="tool-col">
           <div className="tabs" role="tablist">
             {[['cake', 'Cake'], ['draw', 'Draw'], ['decorate', 'Decorate']].map(([key, label]) => (
               <button key={key} role="tab" aria-selected={tab === key}
                 onClick={() => { setTab(key); if (key === 'draw') setSelected(null); }}>
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -216,16 +222,29 @@ export default function Designer() {
         </section>
       </div>
 
+      <section className="special-instructions" aria-label={t('Private note for the baker')}>
+        <h2>{t('Private note for the baker')}</h2>
+        <p className="muted">{t('This note is only for the bakery team. It will not be drawn or printed on the cake.')}</p>
+        <textarea
+          rows={3}
+          maxLength={500}
+          value={design.special_instructions || ''}
+          onChange={(e) => update({ special_instructions: e.target.value })}
+          placeholder={t('Write any special requests here (optional).')}
+          aria-label={t('Private note for the baker')}
+        />
+      </section>
+
       <div className="designer-bar">
         <label className="name-field">
-          <span>Cake name</span>
-          <input value={design.name} maxLength={80} onChange={(e) => update({ name: e.target.value })} />
+          <span>{t('Cake name')}</span>
+          <input value={tx(design.name)} maxLength={80} onChange={(e) => update({ name: e.target.value })} />
         </label>
-        <div className="bar-price"><span>Your price</span><strong>{money(price)}</strong></div>
+        <div className="bar-price"><span>{t('Your price')}</span><strong>{money(price)}</strong></div>
         <div className="btn-row">
-          <button type="button" className="btn btn-ghost" onClick={reset}>Reset</button>
-          <button type="button" className="btn btn-soft" disabled={busy} onClick={onSave}>Save design</button>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={onAddToCart}>Add to cart</button>
+          <button type="button" className="btn btn-ghost" onClick={reset}>{t('Reset')}</button>
+          <button type="button" className="btn btn-soft" disabled={busy} onClick={onSave}>{t('Save design')}</button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={onAddToCart}>{t('Add to cart')}</button>
         </div>
       </div>
     </main>

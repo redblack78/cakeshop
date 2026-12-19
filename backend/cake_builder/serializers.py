@@ -32,8 +32,8 @@ class CakeDesignSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CakeDesign
-        fields = ['id', 'name', 'shape', 'size', 'flavor', 'frosting_color', 'drawing_data',
-                  'preview_image', 'placements', 'price', 'created_at', 'updated_at']
+        fields = ['id', 'name', 'shape', 'size', 'flavor', 'frosting_color', 'special_instructions',
+                  'drawing_data', 'preview_image', 'placements', 'price', 'created_at', 'updated_at']
 
     def validate_frosting_color(self, value):
         if not re.fullmatch(r'#[0-9a-fA-F]{6}', value):

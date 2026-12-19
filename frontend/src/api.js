@@ -42,4 +42,12 @@ export async function api(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-export const money = (v) => `$${Number(v).toFixed(2)}`;
+export const money = (v) => {
+  const amount = Number(v);
+  const isPersian = typeof document !== 'undefined' && document.documentElement.lang === 'fa';
+  const formatted = amount.toLocaleString(isPersian ? 'fa-IR' : 'en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+  return isPersian ? `${formatted} تومان` : `${formatted} Toman`;
+};
